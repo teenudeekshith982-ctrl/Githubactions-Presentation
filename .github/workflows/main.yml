@@ -1,13 +1,44 @@
+
 name: demo-pipeline
-on: 
+
+on:
   push:
     branches:
       - main
-    
+    paths-ignore:
+      - '**.md'
+
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - '**.md'
 
-    
+  schedule:
+    - cron: '0 9 * * 1'
+      timezone: 'Asia/Kolkata'
 
-  
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/demo-reusable.yml
+    with:
+      os: '["ubuntu-latest","windows-latest"]'
+      python-version: '["3.10","3.11","3.12"]'
+
+  ci:
+    name: CI
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check build result
+        run: |
+          if [ "${{ needs.build.result }}" != "success" ]; then
+            echo "Required build tests failed"
+            exit 1
+          fi
+          echo "All required tests passed"
