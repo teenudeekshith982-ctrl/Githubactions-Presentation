@@ -2,7 +2,7 @@
 tasks = []
 
 
-# Add a new task
+# Add a new tasks
 def add_task(task):
     if not task.strip():
         raise ValueError("Task cannot be empty")
